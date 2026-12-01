@@ -3,8 +3,8 @@
 A clickable prototype with three parts, one per tab:
 
 1. Admin Login Before Verify Account
-2. Rotate Worker Portal PIN
-3. Project Switcher and PINs
+2. Launch Worker Portal
+3. Project Switcher and Today's PIN
 
 Prototype admin login inside the prototype: a.reyes@fca.com / Admin#2026
 

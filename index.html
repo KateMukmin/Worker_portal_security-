@@ -113,37 +113,40 @@ button, input { font: inherit; }
 /* Part 3: Worker Status */
 .ws { max-width: 1200px; margin: 0 auto; padding: 36px 24px 96px; background: #FFFFFF; }
 .p3 { background: #FFFFFF; min-height: calc(100vh - 119px); }
-.ws-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.ws-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.cur-proj { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+.cur-proj b { font-weight: 500; color: var(--ink); }
+.ws-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.act-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: 0; background: none; color: var(--navy); font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.act-link:hover span { text-decoration: underline; }
+.act-link:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: 4px; }
+.act-link .chev { transition: transform .18s ease; }
+.act-link[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ws h1 { margin: 0; font-size: 32px; font-weight: 600; color: #000000; line-height: 1.2; }
-.sw-wrap { position: relative; margin-top: 4px; }
-.sw-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; margin-left: -12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
-.sw-btn:hover, .sw-btn[aria-expanded="true"] { border-color: rgba(43,42,41,.2); background: #F7F9FB; color: var(--ink); }
-.sw-btn:focus-visible { outline: 2px solid var(--sky); }
-.sw-menu { position: absolute; top: calc(100% + 6px); left: -12px; z-index: 30; width: min(360px, 90vw); padding: 8px; background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,52,107,.12); }
-.sw-search { width: 100%; height: 40px; padding: 0 12px; border: 1px solid rgba(43,42,41,.2); border-radius: 8px; background: rgba(228,231,233,.4); font-size: 14px; outline: none; }
-.sw-search:focus { border-color: var(--sky); }
-.sw-list { max-height: 280px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; }
-.sw-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 14px; color: var(--ink); cursor: pointer; }
-.sw-list button:hover, .sw-list button:focus-visible { background: #EEF6FC; outline: none; }
-.sw-list button[aria-current="true"] { color: var(--navy); font-weight: 500; }
-.sw-empty { padding: 10px; font-size: 13px; color: var(--muted); }
 .sel-link { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-size: 14px; }
 .warn { display: flex; align-items: center; gap: 12px; margin-top: 30px; padding: 8px 16px; border-radius: 4px; background: #FCF0C0; font-size: 12px; }
 .proj-toggle { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; height: 40px; padding: 0 16px; border: 1px solid var(--navy); border-radius: 999px; background: #FFFFFF; color: var(--navy); font-size: 14px; font-weight: 500; cursor: pointer; }
 .proj-toggle:hover { background: #EEF6FC; }
 .proj-toggle svg { transition: transform .18s ease; }
 .proj-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.projs { margin-top: 16px; border: 1px solid #DDE5E9; border-radius: 12px; overflow: hidden; }
-.projs-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: rgb(232,242,255); }
-.projs-h h2 { margin: 0; font-size: 16px; font-weight: 600; }
-.projs-h input { width: min(300px, 100%); height: 38px; padding: 0 12px; border: 1px solid rgba(43,42,41,.2); border-radius: 8px; background: #FFFFFF; font-size: 14px; outline: none; }
-.projs-h input:focus { border-color: var(--sky); }
-.projs table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.projs th { padding: 10px 16px; text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); border-bottom: 1px solid #DDE5E9; }
-.projs td { padding: 10px 16px; border-bottom: 1px solid #EEF1F3; vertical-align: middle; }
-.projs tr:last-child td { border-bottom: 0; }
+.proj-wrap { position: relative; }
+.projs { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: min(320px, 90vw); padding: 6px 0; background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,52,107,.12); }
+.projs { padding: 14px 16px 12px; background: #F7F9FB; cursor: default; }
+.projs-cap { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.projs ul { max-height: 320px; overflow-y: auto; margin: 0; padding: 0 0 0 18px; list-style: disc; }
+.projs li { padding: 3px 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.projs li::marker { color: #B3B3B2; }
+@media (max-width: 700px) { .projs { left: 0; right: auto; } }
 .pname { display: block; }
 .ptype { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.step { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+.blank { min-height: calc(100vh - 48px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: #B3B3B3; }
+.launch-m { max-width: 420px; animation: none; }
+.pin-b p.pin-note { max-width: 300px; font-size: 13px; }
+.blank-note { font-size: 13px; color: #2B2A29; }
+.blank-note button { border: 0; background: none; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.pin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 22px; }
+.pin-row .proj-toggle { margin-top: 0; }
 .view-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--navy); font-size: 14px; font-weight: 500; cursor: pointer; }
 .view-pin:hover span { text-decoration: underline; }
 .view-pin:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: 4px; }
@@ -167,8 +170,8 @@ button, input { font: inherit; }
 
 <nav class="tabs" aria-label="Parts"><div class="tabs-inner" role="tablist">
   <button role="tab" id="tab-part-1" data-view="part-1" aria-controls="part-1">Part 1: Admin Login Before Verify Account</button>
-  <button role="tab" id="tab-part-2" data-view="part-2" aria-controls="part-2">Part 2: Rotate Worker Portal PIN</button>
-  <button role="tab" id="tab-part-3" data-view="part-3" aria-controls="part-3">Part 3: Project Switcher and PINs</button>
+  <button role="tab" id="tab-part-2" data-view="part-2" aria-controls="part-2">Part 2: Launch Worker Portal</button>
+  <button role="tab" id="tab-part-3" data-view="part-3" aria-controls="part-3">Part 3: Project Switcher and Today's PIN</button>
 </div></nav>
 
 <!-- PART 1 -->
@@ -253,6 +256,7 @@ button, input { font: inherit; }
         <div class="modal-b pin-b">
           <p id="pin-proj"></p>
           <div class="pin-big" id="pin-val"></div>
+          <p class="pin-note">The PIN changes every 24 hours at midnight Central Time.</p>
         </div>
         <div class="modal-f"><button type="button" class="btn" id="pin-close">Close</button></div>
       </div>
@@ -261,23 +265,32 @@ button, input { font: inherit; }
 
 <!-- PART 2 -->
 <section class="view" id="part-2" role="tabpanel" aria-labelledby="tab-part-2" hidden>
-  <div class="p2">
-    <div class="set">
-      <h2>Settings</h2>
-      <div class="checks">
-        <label class="opt"><input type="checkbox" id="rotate-pin"> Rotate Worker Portal PIN</label>
-        <div class="info">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#00346B"/><path d="M12 7v6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#FFFFFF"/></svg>
-          <span>When enabled, this project will get a new PIN every day at midnight. Admins are always able to see the current PIN, whether temporary or permanent, in the Admin Mode of Worker Portal.</span>
+  <div class="blank">
+    <div class="modal launch-m" role="dialog" aria-labelledby="launch-t" id="launch-creds">
+      <div class="modal-h"><h3 id="launch-t">Confirm your credentials</h3></div>
+      <form id="launch-form" novalidate>
+        <div class="modal-b">
+          <p>Please enter your admin login and password to proceed</p>
+          <div class="field"><label for="l-login">Login <i>*</i></label><input id="l-login" autocomplete="off" spellcheck="false"></div>
+          <div>
+            <div class="field" id="lf-pw"><label for="l-pw">Password <i>*</i></label><input id="l-pw" type="password" autocomplete="off"></div>
+            <p class="err-text" id="l-err" hidden>Incorrect login or password. Try again.</p>
+          </div>
+          <div class="hint">Prototype admin: a.reyes@fca.com / Admin#2026</div>
         </div>
-        <label class="opt"><input type="checkbox"> Automatic worker activation enabled</label>
-        <div class="info">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#00346B"/><path d="M12 7v6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#FFFFFF"/></svg>
-          <span>When enabled, workers assigned to this project are activated immediately - no acceptance step required. If a worker already meets all project requirements under an active employer associated with this project, their badge is eligible for instant activation. Outstanding requirements must still be completed before the badge can be activated.</span>
-        </div>
-        <label class="opt"><input type="checkbox"> Allow workers under 18 (with parent consent)</label>
-      </div>
+        <div class="modal-f"><button type="submit" class="btn" id="l-verify" disabled>Verify</button></div>
+      </form>
     </div>
+    <div class="modal launch-m" role="dialog" aria-labelledby="launch-pin-t" id="launch-pin" hidden>
+      <div class="modal-h"><h3 id="launch-pin-t">Today's PIN</h3></div>
+      <div class="modal-b pin-b">
+        <p>Worker Portal PIN for <b id="today-date"></b></p>
+        <div class="pin-big launch-pin"></div>
+        <p class="pin-note">The PIN changes every 24 hours at midnight Central Time.</p>
+      </div>
+      <div class="modal-f"><button type="button" class="btn" id="l-continue">Continue</button></div>
+    </div>
+    <div class="blank-note">Prototype: Continue opens Part 3. <button type="button" id="l-restart">Restart Part 2</button></div>
   </div>
 </section>
 
@@ -296,28 +309,21 @@ button, input { font: inherit; }
     <div class="ws-top">
       <div>
         <h1>Worker Status</h1>
-        <div class="sw-wrap">
-          <button type="button" class="sw-btn" id="sw-btn" aria-haspopup="listbox" aria-expanded="false"><span id="sw-cur">Kate's Testing Project</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="sw-menu" id="sw-menu" hidden>
-            <input class="sw-search" id="sw-search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off">
-            <ul class="sw-list" id="sw-list"></ul>
+        <p class="cur-proj">Currently selected project: <b>None</b></p>
+      </div>
+      <div class="ws-actions">
+        <a class="act-link" href="#part-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Select Project</span></a>
+        <div class="proj-wrap">
+          <button type="button" class="act-link" id="proj-toggle" aria-expanded="false" aria-controls="projs"><span>View My Projects (<span id="proj-count"></span>)</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="projs" id="projs" hidden>
+            <p class="projs-cap">Projects where you can onboard workers:</p>
+            <ul id="proj-rows"></ul>
           </div>
         </div>
+        <button type="button" class="act-link" id="today-pin-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg><span>View Today's PIN</span></button>
       </div>
-      <a class="sel-link" href="#part-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><u>Select Project</u></a>
     </div>
 
-    <button type="button" class="proj-toggle" id="proj-toggle" aria-expanded="false" aria-controls="projs">View All My Projects (<span id="proj-count"></span>)<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="projs" id="projs" hidden>
-      <div class="projs-h">
-        <h2>My Projects</h2>
-        <input id="proj-search" type="search" placeholder="Search projects" aria-label="Search my projects" autocomplete="off">
-      </div>
-      <div class="scroll"><table>
-        <thead><tr><th>Project</th><th>Worker Portal PIN</th></tr></thead>
-        <tbody id="proj-rows"></tbody>
-      </table></div>
-    </div>
 
     <div class="warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DF7A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Completed workers will be displayed for 24 hours. Pending and Incomplete workers will be displayed for 14 days.</div>
 
@@ -435,74 +441,67 @@ button, input { font: inherit; }
 
   // Part 3
   const PROJECTS = [
-    { id: "p1", name: "Kate's Testing Project", pin: "4827", rotating: false },
-    { id: "p2", name: "Terminal 4 - Houston", pin: "9163", rotating: true },
-    { id: "p3", name: "Baytown Plant 2", pin: "3058", rotating: false },
-    { id: "p4", name: "Deer Park Turnaround", pin: "7741", rotating: true },
-    { id: "p5", name: "Corpus Christi Refinery", pin: "2690", rotating: false },
-    { id: "p6", name: "Freeport Unit 7", pin: "5312", rotating: false },
-    { id: "p7", name: "Pasadena Terminal Expansion", pin: "8405", rotating: true },
-    { id: "p8", name: "Galveston Port Warehouse", pin: "1976", rotating: false }
+    { id: "p1", name: "Kate's Testing Project" },
+    { id: "p2", name: "Terminal 4 - Houston" },
+    { id: "p3", name: "Baytown Plant 2" },
+    { id: "p4", name: "Deer Park Turnaround" },
+    { id: "p5", name: "Corpus Christi Refinery" },
+    { id: "p6", name: "Freeport Unit 7" },
+    { id: "p7", name: "Pasadena Terminal Expansion" },
+    { id: "p8", name: "Galveston Port Warehouse" }
   ].sort((a, b) => a.name.localeCompare(b.name));
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  let current = "p1";
-  const swBtn = document.getElementById("sw-btn");
-  const swMenu = document.getElementById("sw-menu");
-  const swSearch = document.getElementById("sw-search");
-  const swList = document.getElementById("sw-list");
-  const renderSw = () => {
-    const q = swSearch.value.trim().toLowerCase();
-    const list = PROJECTS.filter((p) => p.name.toLowerCase().includes(q));
-    swList.innerHTML = list.length ? list.map((p) => `<li><button type="button" data-id="${p.id}" aria-current="${p.id === current}">${esc(p.name)}${p.id === current ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : ""}</button></li>`).join("") : '<li class="sw-empty">No projects found</li>';
-  };
-  const closeSw = () => { swMenu.hidden = true; swBtn.setAttribute("aria-expanded", "false"); };
-  swBtn.addEventListener("click", () => {
-    const open = swMenu.hidden;
-    swMenu.hidden = !open; swBtn.setAttribute("aria-expanded", String(open));
-    if (open) { swSearch.value = ""; renderSw(); swSearch.focus(); }
-  });
-  swSearch.addEventListener("input", renderSw);
-  swList.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-id]"); if (!b) return;
-    current = b.dataset.id;
-    document.getElementById("sw-cur").textContent = PROJECTS.find((p) => p.id === current).name;
-    closeSw(); swBtn.focus();
-  });
-  document.addEventListener("click", (e) => { if (!swMenu.hidden && !e.target.closest(".sw-wrap")) closeSw(); });
-  swMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSw(); swBtn.focus(); } });
-
-  const projSearch = document.getElementById("proj-search");
   const rows = document.getElementById("proj-rows");
   document.getElementById("proj-count").textContent = PROJECTS.length;
-  const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>';
-  const ROT = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>';
-  const LOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-  const renderRows = () => {
-    const q = projSearch.value.trim().toLowerCase();
-    const list = PROJECTS.filter((p) => p.name.toLowerCase().includes(q));
-    rows.innerHTML = list.length ? list.map((p) => `<tr><td><span class="pname">${esc(p.name)}</span><span class="ptype">${p.rotating ? ROT : LOCK}${p.rotating ? "Rotating PIN" : "Permanent PIN"}</span></td><td class="pinc"><button type="button" class="view-pin" data-id="${p.id}" aria-label="View PIN for ${esc(p.name)}">${EYE}<span>View PIN</span></button></td></tr>`).join("") : '<tr><td colspan="2" style="color: var(--muted);">No projects found</td></tr>';
-  };
-  rows.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-id]"); if (!b) return;
-    const p = PROJECTS.find((x) => x.id === b.dataset.id);
+  rows.innerHTML = PROJECTS.map((p) => `<li>${esc(p.name)}</li>`).join("");
+  const TODAY_PIN = "4827";
+  const todayText = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const todayBtn = document.getElementById("today-pin-btn");
+  todayBtn.addEventListener("click", () => {
     openCreds(() => {
       modal.hidden = false;
       document.getElementById("cred-pane").hidden = true;
       document.getElementById("pin-pane").hidden = false;
-      document.getElementById("modal-t").textContent = "Worker Portal PIN";
-      document.getElementById("pin-proj").innerHTML = "Current PIN for <b>" + esc(p.name) + "</b>";
-      document.getElementById("pin-val").textContent = p.pin;
+      document.getElementById("modal-t").textContent = "Today's PIN";
+      document.getElementById("pin-proj").innerHTML = "Worker Portal PIN for <b>" + esc(todayText) + "</b>";
+      document.getElementById("pin-val").textContent = TODAY_PIN;
       document.getElementById("pin-close").focus();
-    }, b);
+    }, todayBtn);
   });
-  projSearch.addEventListener("input", renderRows);
+
+  // Part 2: launch
+  const lLogin = document.getElementById("l-login");
+  const lPw = document.getElementById("l-pw");
+  const lErr = document.getElementById("l-err");
+  const lfPw = document.getElementById("lf-pw");
+  const lVerify = document.getElementById("l-verify");
+  const lSync = () => { lVerify.disabled = !lLogin.value.trim() || !lPw.value; };
+  [lLogin, lPw].forEach((f) => f.addEventListener("input", () => { lErr.hidden = true; lfPw.classList.remove("err"); lSync(); }));
+  document.querySelector(".launch-pin").textContent = TODAY_PIN;
+  document.getElementById("today-date").textContent = todayText;
+  document.getElementById("launch-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (lVerify.disabled) return;
+    if (ADMINS[lLogin.value.trim().toLowerCase()] === lPw.value) {
+      document.getElementById("launch-creds").hidden = true;
+      document.getElementById("launch-pin").hidden = false;
+      document.getElementById("l-continue").focus();
+    } else {
+      lPw.value = ""; lErr.hidden = false; lfPw.classList.add("err"); lSync(); lPw.focus();
+    }
+  });
+  document.getElementById("l-continue").addEventListener("click", () => { location.hash = "part-3"; window.scrollTo(0, 0); });
+  document.getElementById("l-restart").addEventListener("click", () => {
+    lLogin.value = ""; lPw.value = ""; lSync();
+    document.getElementById("launch-pin").hidden = true;
+    document.getElementById("launch-creds").hidden = false;
+  });
   const toggle = document.getElementById("proj-toggle");
-  toggle.addEventListener("click", () => {
-    const open = toggle.getAttribute("aria-expanded") !== "true";
-    toggle.setAttribute("aria-expanded", String(open));
-    document.getElementById("projs").hidden = !open;
-    if (open) renderRows();
-  });
+  const panel = document.getElementById("projs");
+  const setPanel = (open) => { toggle.setAttribute("aria-expanded", String(open)); panel.hidden = !open; };
+  toggle.addEventListener("click", () => setPanel(panel.hidden));
+  document.addEventListener("click", (e) => { if (!panel.hidden && !e.target.closest(".proj-wrap")) setPanel(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { setPanel(false); toggle.focus(); } });
 
   const stTabs = [...document.querySelectorAll(".st")];
   stTabs.forEach((t) => t.addEventListener("click", () => {
