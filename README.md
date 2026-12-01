@@ -26,6 +26,6 @@ Prototype admin login inside the prototype: a.reyes@fca.com / Admin#2026
 
 ## Password
 
-Visitors see a browser sign-in box. They can type anything as the username; only the password is checked. To change the password, edit `PROTOTYPE_PASSWORD` in Vercel (Settings > Environment Variables) and redeploy.
+Visitors see a page that asks only for the password. Once entered, the browser remembers it for 30 days. To change the password, edit `PROTOTYPE_PASSWORD` in Vercel (Settings > Environment Variables) and redeploy.
 
 Each part has its own link: add `#part-1`, `#part-2` or `#part-3` to the end of the Vercel URL.
