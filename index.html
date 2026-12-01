@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Improvements for Worker Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: shipped product, clinical and quiet
+   IDEA: the real Worker Portal screens, one part per tab
+   PICTURE: the working screens themselves
+   COLOUR and TYPE: FCA navy #00346B on white, Poppins
+   LAYOUT: tabs on top, full-width app screens below */
+:root { color-scheme: light; --navy: #00346B; --navy-d: #00294F; --navy-l: #004A91; --sky: #66A9D9; --subtle: #D4E7F5; --ink: #2B2A29; --muted: #727271; --line: #EAEAEA; --err: #DF252A; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #FAFAFC; color: var(--ink); font: 16px/1.5 "Poppins", "Segoe UI", Arial, sans-serif; overflow-x: clip; }
+button, input { font: inherit; }
+
+.tabs { position: sticky; top: 0; z-index: 40; background: #FFFFFF; border-bottom: 1px solid var(--line); }
+.tabs-inner { display: flex; gap: 4px; padding: 0 20px; overflow-x: auto; }
+.tabs button { font-size: 14px; font-weight: 500; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 14px 10px 12px; cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy); }
+.tabs button:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
+.view[hidden], [hidden] { display: none !important; }
+.scroll { overflow-x: auto; }
+
+/* App header */
+.app-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 71px; padding: 0 28px; background: #FFFFFF; border-bottom: 1px solid rgba(43,42,41,.1); }
+.app-head img.logo { height: 38px; width: auto; display: block; }
+.head-r { display: flex; align-items: center; gap: 18px; font-size: 15px; }
+.lang { display: flex; align-items: center; gap: 7px; height: 44px; color: var(--muted); }
+.lang.on { color: var(--navy); font-weight: 500; border-bottom: 2px solid var(--navy); }
+.lang img { width: 17px; height: 13px; }
+.help { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 8px; background: #EEF3F8; color: var(--navy); font-weight: 500; }
+.avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; background: #FCE8EA; color: var(--navy); }
+@media (max-width: 700px) { .head-r .lang, .head-r .help { display: none; } }
+
+/* Buttons and fields */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--navy); background: var(--navy); color: #FFFFFF; font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--navy-l); border-color: var(--navy-l); }
+.btn.lg { height: 52px; padding: 0 28px; }
+.btn.sec { background: #FFFFFF; color: var(--navy); border-color: var(--navy); }
+.btn.sec:hover { background: #EEF6FC; }
+.btn:disabled { background: var(--subtle); border-color: var(--subtle); color: #9DB6D0; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.field { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid rgba(43,42,41,.2); border-radius: 8px; background: rgba(228,231,233,.4); }
+.field:focus-within { border-color: var(--sky); }
+.field.err { border-color: var(--err); background: #FBE9E9; }
+.field label { position: absolute; top: -9px; left: 12px; padding: 0 6px; background: #FFFFFF; font-size: 11px; line-height: 16px; color: var(--ink); border-radius: 4px; }
+.field label i { color: var(--err); font-style: normal; }
+.field input { flex: 1; height: 46px; border: 0; background: transparent; font-size: 16px; color: var(--ink); outline: none; }
+.field .eye { display: flex; border: 0; background: none; padding: 4px; color: var(--muted); cursor: pointer; border-radius: 6px; }
+.field .eye:focus-visible { outline: 2px solid var(--sky); }
+.err-text { margin: 6px 2px 0; font-size: 13px; color: var(--err); }
+
+/* Part 1: OTP screen */
+.otp-wrap { min-height: calc(100vh - 119px); background: var(--navy); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 48px; align-items: center; padding: 24px clamp(20px, 4vw, 64px) 64px; }
+.otp-left { display: flex; flex-direction: column; align-items: center; gap: 40px; }
+.otp-left h1 { margin: 0; font-size: clamp(28px, 3vw, 38px); line-height: 1.15; font-weight: 600; text-align: center; color: #FFFFFF; text-wrap: balance; }
+.otp-left img { width: 100%; max-width: 620px; height: auto; display: block; }
+.otp-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 56px; }
+.otp-links a { color: #FFFFFF; }
+.otp-card { background: #FFFFFF; border-radius: 40px; padding: clamp(28px, 4vw, 52px) clamp(22px, 4vw, 56px) clamp(28px, 4vw, 48px); max-width: 800px; width: 100%; justify-self: center; }
+.otp-card h2 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; color: #000000; }
+.otp-card p { margin: 14px 0 0; color: var(--muted); }
+.otp-card p b { font-weight: 400; color: var(--ink); overflow-wrap: anywhere; }
+.boxes { display: grid; grid-template-columns: repeat(5, minmax(0, 124px)); gap: clamp(8px, 1.2vw, 16px); margin-top: 36px; }
+.boxes input { width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid #D9D9D9; border-radius: 4px; background: #FFFFFF; font-size: clamp(20px, 2.4vw, 32px); font-weight: 500; text-align: center; color: var(--ink); outline: none; }
+.boxes input:focus { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+.row-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 32px; }
+
+/* Modal */
+.scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.32); }
+.modal { width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.18); animation: rise .18s ease-out; }
+.modal-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; border-bottom: 1px dashed #DDE5E9; }
+.modal-h h3 { margin: 0; font-size: 18px; font-weight: 600; }
+.x { display: flex; padding: 4px; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; }
+.x:hover { background: #EEF6FC; }
+.modal-b { display: flex; flex-direction: column; gap: 20px; padding: 24px 24px 28px; }
+.modal-b > p { margin: 0; font-size: 14px; color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); }
+.modal-f { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid #DDE5E9; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
+
+/* Update login method */
+.grey { min-height: calc(100vh - 119px); background: #EFF2F7; padding: 32px 24px 96px; }
+.card { max-width: 1152px; margin: 0 auto; background: #FFFFFF; border-radius: 12px; padding: 28px 24px 24px; }
+.card h2 { margin: 0; font-size: 21px; font-weight: 600; }
+.card .cur { margin: 16px 0 0; color: var(--muted); }
+.card .cur b { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.sub-l { margin-top: 28px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.radios { display: flex; flex-wrap: wrap; gap: 24px; margin: 12px 0 22px; }
+.opt { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; }
+.opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--navy); cursor: pointer; }
+.prefix { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.prefix img { width: 22px; height: 16px; }
+.prefix span { padding-left: 8px; border-left: 1px solid rgba(43,42,41,.2); }
+.end-note { max-width: 1152px; margin: 16px auto 0; font-size: 13px; color: var(--muted); }
+.end-note button { border: 0; background: none; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; font-size: 13px; }
+
+/* Part 2: Settings */
+.p2 { min-height: calc(100vh - 48px); background: #F4F4F4; padding: 20px 16px 64px; }
+.set { max-width: 1570px; margin: 0 auto; background: #FFFFFF; border: 1px solid #ECECEC; border-radius: 4px; padding: 36px 40px 22px; }
+.set h2 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid #ECECEC; font-size: 24px; font-weight: 600; }
+.checks { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+.checks .opt input { accent-color: var(--navy); }
+.info { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 16px; border: 1px solid var(--sky); border-radius: 8px; background: #EEF3F8; font-size: 12px; line-height: 17px; }
+.info svg { flex-shrink: 0; margin-top: 2px; }
+/* Part 3: Worker Status */
+.ws { max-width: 1200px; margin: 0 auto; padding: 36px 24px 96px; background: #FFFFFF; }
+.p3 { background: #FFFFFF; min-height: calc(100vh - 119px); }
+.ws-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.ws h1 { margin: 0; font-size: 32px; font-weight: 600; color: #000000; line-height: 1.2; }
+.sw-wrap { position: relative; margin-top: 4px; }
+.sw-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; margin-left: -12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+.sw-btn:hover, .sw-btn[aria-expanded="true"] { border-color: rgba(43,42,41,.2); background: #F7F9FB; color: var(--ink); }
+.sw-btn:focus-visible { outline: 2px solid var(--sky); }
+.sw-menu { position: absolute; top: calc(100% + 6px); left: -12px; z-index: 30; width: min(360px, 90vw); padding: 8px; background: #FFFFFF; border: 1px solid #E4E8EE; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,52,107,.12); }
+.sw-search { width: 100%; height: 40px; padding: 0 12px; border: 1px solid rgba(43,42,41,.2); border-radius: 8px; background: rgba(228,231,233,.4); font-size: 14px; outline: none; }
+.sw-search:focus { border-color: var(--sky); }
+.sw-list { max-height: 280px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; }
+.sw-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 14px; color: var(--ink); cursor: pointer; }
+.sw-list button:hover, .sw-list button:focus-visible { background: #EEF6FC; outline: none; }
+.sw-list button[aria-current="true"] { color: var(--navy); font-weight: 500; }
+.sw-empty { padding: 10px; font-size: 13px; color: var(--muted); }
+.sel-link { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-size: 14px; }
+.warn { display: flex; align-items: center; gap: 12px; margin-top: 30px; padding: 8px 16px; border-radius: 4px; background: #FCF0C0; font-size: 12px; }
+.proj-toggle { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; height: 40px; padding: 0 16px; border: 1px solid var(--navy); border-radius: 999px; background: #FFFFFF; color: var(--navy); font-size: 14px; font-weight: 500; cursor: pointer; }
+.proj-toggle:hover { background: #EEF6FC; }
+.proj-toggle svg { transition: transform .18s ease; }
+.proj-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.projs { margin-top: 16px; border: 1px solid #DDE5E9; border-radius: 12px; overflow: hidden; }
+.projs-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: rgb(232,242,255); }
+.projs-h h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.projs-h input { width: min(300px, 100%); height: 38px; padding: 0 12px; border: 1px solid rgba(43,42,41,.2); border-radius: 8px; background: #FFFFFF; font-size: 14px; outline: none; }
+.projs-h input:focus { border-color: var(--sky); }
+.projs table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.projs th { padding: 10px 16px; text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); border-bottom: 1px solid #DDE5E9; }
+.projs td { padding: 10px 16px; border-bottom: 1px solid #EEF1F3; vertical-align: middle; }
+.projs tr:last-child td { border-bottom: 0; }
+.pname { display: block; }
+.ptype { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.view-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--navy); font-size: 14px; font-weight: 500; cursor: pointer; }
+.view-pin:hover span { text-decoration: underline; }
+.view-pin:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: 4px; }
+.pin-b { align-items: center; text-align: center; padding: 28px 24px 32px; gap: 14px; }
+.pin-b p { margin: 0; font-size: 14px; color: var(--muted); }
+.pin-b p b { font-weight: 500; color: var(--ink); }
+.pin-big { padding: 14px 28px; border-radius: 8px; background: #EEF6FC; font-size: 40px; font-weight: 500; letter-spacing: 12px; color: var(--navy); font-variant-numeric: tabular-nums; }
+.st-tabs { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+.st { display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px; border: 1px solid #DDE5E9; border-radius: 6px; background: #FFFFFF; font-size: 16px; color: var(--ink); cursor: pointer; }
+.st[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+.st b { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--subtle); color: var(--navy); font-size: 10px; font-weight: 600; }
+.st[aria-selected="true"] b { background: #FFFFFF; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 140px 0 40px; text-align: center; }
+.empty h3 { margin: 14px 0 0; font-size: 21px; font-weight: 500; }
+.empty p { margin: 0; color: var(--muted); }
+@media (max-width: 600px) { .projs td.pinc { white-space: nowrap; } .ws h1 { font-size: 26px; } }
+@media (max-width: 600px) { .set { padding: 24px 18px 18px; } .card { padding: 22px 16px 18px; } }
+</style>
+</head>
+<body>
+
+<nav class="tabs" aria-label="Parts"><div class="tabs-inner" role="tablist">
+  <button role="tab" id="tab-part-1" data-view="part-1" aria-controls="part-1">Part 1: Admin Login Before Verify Account</button>
+  <button role="tab" id="tab-part-2" data-view="part-2" aria-controls="part-2">Part 2: Rotate Worker Portal PIN</button>
+  <button role="tab" id="tab-part-3" data-view="part-3" aria-controls="part-3">Part 3: Project Switcher and PINs</button>
+</div></nav>
+
+<!-- PART 1 -->
+<section class="view" id="part-1" role="tabpanel" aria-labelledby="tab-part-1" hidden>
+  <header class="app-head">
+    <img class="logo" src="assets/fca-logo.svg" alt="Field Control Analytics">
+    <div class="head-r">
+      <span class="lang on"><img src="assets/flag-us.png" alt="">English</span>
+      <span class="lang"><img src="assets/flag-es.png" alt="">Español</span>
+      <span class="help">Help</span>
+      <span class="avatar" aria-label="Account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    </div>
+  </header>
+
+  <div id="scr-otp" class="otp-wrap">
+    <div class="otp-left">
+      <h1>Welcome to<br>Field Control Analytics</h1>
+      <img src="assets/site-illustration.png" alt="">
+      <div class="otp-links"><a href="#part-1">Help</a><a href="#part-1">Privacy Policy</a><a href="#part-1">Contact Us</a></div>
+    </div>
+    <div class="otp-card">
+      <h2>Enter your one-time password</h2>
+      <p>Please enter the OTP for <b>Marcus Bell</b>, worker ID <b>bd869fa3-0473-4d01-acd2-e30d919f4261</b></p>
+      <div class="boxes" id="boxes"></div>
+      <div class="row-end">
+        <button type="button" class="btn lg sec">Back</button>
+        <button type="button" class="btn lg" id="verify-acct">Verify Account</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="scr-update" class="grey" hidden>
+    <div class="card">
+      <h2>Update Primary Login Method</h2>
+      <p class="cur">Your primary login method is <b>Email Address</b>: <b>ramfcatest+w22513@gmail.com</b></p>
+      <div class="sub-l" id="method-l">Select New Login Method</div>
+      <div class="radios" role="radiogroup" aria-labelledby="method-l">
+        <label class="opt"><input type="radio" name="method" value="phone" checked> Mobile Phone</label>
+        <label class="opt"><input type="radio" name="method" value="email"> Email Address</label>
+      </div>
+      <div class="field" id="f-phone">
+        <label for="phone">Mobile Number <i>*</i></label>
+        <span class="prefix"><img src="assets/flag-us.png" alt="United States"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>+1</span></span>
+        <input id="phone" type="tel" autocomplete="off">
+      </div>
+      <div class="field" id="f-email" hidden>
+        <label for="email">Email Address <i>*</i></label>
+        <input id="email" type="email" autocomplete="off">
+      </div>
+      <div class="row-end"><button type="button" class="btn lg">Update Login Method</button></div>
+    </div>
+    <div class="end-note">Prototype ends here. <button type="button" id="restart">Restart Part 1</button></div>
+  </div>
+
+</section>
+
+  <div class="scrim" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t">
+      <div class="modal-h">
+        <h3 id="modal-t">Confirm your credentials</h3>
+        <button type="button" class="x" id="modal-x" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div id="cred-pane">
+      <form class="modal-b" id="cred-form" novalidate>
+        <p>Please enter your admin login and password to proceed</p>
+        <div class="field"><label for="a-login">Login <i>*</i></label><input id="a-login" autocomplete="off" spellcheck="false"></div>
+        <div>
+          <div class="field" id="f-pw"><label for="a-pw">Password <i>*</i></label><input id="a-pw" type="password" autocomplete="off">
+            <button type="button" class="eye" id="eye" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path id="eye-slash" d="M4 20 20 4" hidden/></svg></button>
+          </div>
+          <p class="err-text" id="cred-err" hidden>Incorrect login or password. Try again.</p>
+        </div>
+        <div class="hint">Prototype admin: a.reyes@fca.com / Admin#2026</div>
+        <button type="submit" hidden></button>
+      </form>
+      <div class="modal-f">
+        <button type="button" class="btn sec" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn" id="modal-verify" disabled>Verify</button>
+      </div>
+      </div>
+      <div id="pin-pane" hidden>
+        <div class="modal-b pin-b">
+          <p id="pin-proj"></p>
+          <div class="pin-big" id="pin-val"></div>
+        </div>
+        <div class="modal-f"><button type="button" class="btn" id="pin-close">Close</button></div>
+      </div>
+    </div>
+  </div>
+
+<!-- PART 2 -->
+<section class="view" id="part-2" role="tabpanel" aria-labelledby="tab-part-2" hidden>
+  <div class="p2">
+    <div class="set">
+      <h2>Settings</h2>
+      <div class="checks">
+        <label class="opt"><input type="checkbox" id="rotate-pin"> Rotate Worker Portal PIN</label>
+        <div class="info">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#00346B"/><path d="M12 7v6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#FFFFFF"/></svg>
+          <span>When enabled, this project will get a new PIN every day at midnight. Admins are always able to see the current PIN, whether temporary or permanent, in the Admin Mode of Worker Portal.</span>
+        </div>
+        <label class="opt"><input type="checkbox"> Automatic worker activation enabled</label>
+        <div class="info">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#00346B"/><path d="M12 7v6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#FFFFFF"/></svg>
+          <span>When enabled, workers assigned to this project are activated immediately - no acceptance step required. If a worker already meets all project requirements under an active employer associated with this project, their badge is eligible for instant activation. Outstanding requirements must still be completed before the badge can be activated.</span>
+        </div>
+        <label class="opt"><input type="checkbox"> Allow workers under 18 (with parent consent)</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 3 -->
+<section class="view" id="part-3" role="tabpanel" aria-labelledby="tab-part-3" hidden>
+  <header class="app-head">
+    <img class="logo" src="assets/fca-logo.svg" alt="Field Control Analytics">
+    <div class="head-r">
+      <span class="lang on"><img src="assets/flag-us.png" alt="">English</span>
+      <span class="lang"><img src="assets/flag-es.png" alt="">Español</span>
+      <span class="help">Help</span>
+      <span class="avatar" aria-label="Account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    </div>
+  </header>
+  <div class="p3"><div class="ws">
+    <div class="ws-top">
+      <div>
+        <h1>Worker Status</h1>
+        <div class="sw-wrap">
+          <button type="button" class="sw-btn" id="sw-btn" aria-haspopup="listbox" aria-expanded="false"><span id="sw-cur">Kate's Testing Project</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="sw-menu" id="sw-menu" hidden>
+            <input class="sw-search" id="sw-search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off">
+            <ul class="sw-list" id="sw-list"></ul>
+          </div>
+        </div>
+      </div>
+      <a class="sel-link" href="#part-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><u>Select Project</u></a>
+    </div>
+
+    <button type="button" class="proj-toggle" id="proj-toggle" aria-expanded="false" aria-controls="projs">View All My Projects (<span id="proj-count"></span>)<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="projs" id="projs" hidden>
+      <div class="projs-h">
+        <h2>My Projects</h2>
+        <input id="proj-search" type="search" placeholder="Search projects" aria-label="Search my projects" autocomplete="off">
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Project</th><th>Worker Portal PIN</th></tr></thead>
+        <tbody id="proj-rows"></tbody>
+      </table></div>
+    </div>
+
+    <div class="warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DF7A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Completed workers will be displayed for 24 hours. Pending and Incomplete workers will be displayed for 14 days.</div>
+
+    <div class="st-tabs" role="tablist" aria-label="Worker status">
+      <button type="button" class="st" role="tab" aria-selected="true">Pending <b>00</b></button>
+      <button type="button" class="st" role="tab" aria-selected="false">Processing <b>00</b></button>
+      <button type="button" class="st" role="tab" aria-selected="false">Incomplete <b>00</b></button>
+      <button type="button" class="st" role="tab" aria-selected="false">Completed <b>00</b></button>
+    </div>
+    <div class="empty">
+      <svg width="56" height="60" viewBox="0 0 56 60" aria-hidden="true"><path d="M8 30 28 22l20 8-20 8Z" fill="#D4E7F5"/><path d="M8 30v18l20 8V38Z" fill="#9DC3E6"/><path d="M48 30v18l-20 8V38Z" fill="#BCD7EE"/><path d="M28 34c-6-6 2-12 6-16s-2-10 4-12" fill="none" stroke="#00346B" stroke-width="1.5" stroke-dasharray="2 3"/><path d="m36 3 5 3-5 3" fill="none" stroke="#00346B" stroke-width="1.5"/></svg>
+      <h3 id="empty-t">No Pending Workers</h3>
+      <p id="empty-p">You don't have any pending workers.</p>
+    </div>
+  </div></div>
+</section>
+
+<script>
+{
+  const views = ["part-1", "part-2", "part-3"];
+  const show = () => {
+    const id = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "part-1";
+    views.forEach((v) => {
+      document.getElementById(v).hidden = v !== id;
+      document.getElementById("tab-" + v).setAttribute("aria-selected", String(v === id));
+    });
+  };
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.view; }));
+  window.addEventListener("hashchange", show);
+  show();
+
+  // Part 1
+  const START = ["n", "8", "r", "S", "W"];
+  const ADMINS = { "a.reyes@fca.com": "Admin#2026", "j.park@ridgeline.com": "Admin#2026" };
+  const boxWrap = document.getElementById("boxes");
+  const verifyAcct = document.getElementById("verify-acct");
+  boxWrap.innerHTML = START.map((_, i) => `<input maxlength="1" autocomplete="one-time-code" aria-label="OTP character ${i + 1}">`).join("");
+  const boxes = [...boxWrap.querySelectorAll("input")];
+  const fillOtp = () => { boxes.forEach((b, i) => { b.value = START[i]; }); syncVerify(); };
+  const syncVerify = () => { verifyAcct.disabled = boxes.some((b) => !b.value); };
+  boxes.forEach((b, i) => {
+    b.addEventListener("input", () => {
+      b.value = b.value.replace(/[^A-Za-z0-9]/g, "").slice(-1);
+      if (b.value && boxes[i + 1]) boxes[i + 1].focus();
+      syncVerify();
+    });
+    b.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !b.value && i > 0) { boxes[i - 1].value = ""; boxes[i - 1].focus(); e.preventDefault(); syncVerify(); }
+      if (e.key === "Enter") openModal();
+    });
+  });
+
+  const modal = document.getElementById("modal");
+  const login = document.getElementById("a-login");
+  const pw = document.getElementById("a-pw");
+  const fpw = document.getElementById("f-pw");
+  const err = document.getElementById("cred-err");
+  const mVerify = document.getElementById("modal-verify");
+  const syncModal = () => { mVerify.disabled = !login.value.trim() || !pw.value; };
+  const clearErr = () => { err.hidden = true; fpw.classList.remove("err"); };
+  let onCredOk = null, returnFocus = null;
+  const openCreds = (cb, from) => {
+    onCredOk = cb; returnFocus = from;
+    document.getElementById("cred-pane").hidden = false;
+    document.getElementById("pin-pane").hidden = true;
+    document.getElementById("modal-t").textContent = "Confirm your credentials";
+    login.value = ""; pw.value = ""; pw.type = "password"; clearErr(); syncModal();
+    modal.hidden = false; login.focus();
+  };
+  const openModal = () => {
+    if (verifyAcct.disabled) return;
+    openCreds(() => {
+      document.getElementById("scr-otp").hidden = true;
+      document.getElementById("scr-update").hidden = false;
+      window.scrollTo(0, 0);
+    }, verifyAcct);
+  };
+  const closeModal = () => { modal.hidden = true; if (returnFocus) returnFocus.focus(); };
+  const adminVerify = () => {
+    if (mVerify.disabled) return;
+    if (ADMINS[login.value.trim().toLowerCase()] === pw.value) {
+      modal.hidden = true;
+      if (onCredOk) onCredOk();
+    } else {
+      pw.value = ""; err.hidden = false; fpw.classList.add("err"); syncModal(); pw.focus();
+    }
+  };
+  verifyAcct.addEventListener("click", openModal);
+  document.getElementById("modal-x").addEventListener("click", closeModal);
+  document.getElementById("modal-cancel").addEventListener("click", closeModal);
+  document.getElementById("pin-close").addEventListener("click", closeModal);
+  mVerify.addEventListener("click", adminVerify);
+  document.getElementById("cred-form").addEventListener("submit", (e) => { e.preventDefault(); adminVerify(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  [login, pw].forEach((f) => f.addEventListener("input", () => { clearErr(); syncModal(); }));
+  document.getElementById("eye").addEventListener("click", (e) => {
+    const on = pw.type === "password";
+    pw.type = on ? "text" : "password";
+    e.currentTarget.setAttribute("aria-label", on ? "Hide password" : "Show password");
+    document.getElementById("eye-slash").toggleAttribute("hidden", !on);
+  });
+
+  document.querySelectorAll('input[name="method"]').forEach((r) => r.addEventListener("change", () => {
+    const phone = r.value === "phone";
+    document.getElementById("f-phone").hidden = !phone;
+    document.getElementById("f-email").hidden = phone;
+  }));
+  document.getElementById("restart").addEventListener("click", () => {
+    document.getElementById("scr-update").hidden = true;
+    document.getElementById("scr-otp").hidden = false;
+    document.querySelector('input[name="method"][value="phone"]').click();
+    fillOtp(); window.scrollTo(0, 0);
+  });
+  fillOtp();
+
+  // Part 3
+  const PROJECTS = [
+    { id: "p1", name: "Kate's Testing Project", pin: "4827", rotating: false },
+    { id: "p2", name: "Terminal 4 - Houston", pin: "9163", rotating: true },
+    { id: "p3", name: "Baytown Plant 2", pin: "3058", rotating: false },
+    { id: "p4", name: "Deer Park Turnaround", pin: "7741", rotating: true },
+    { id: "p5", name: "Corpus Christi Refinery", pin: "2690", rotating: false },
+    { id: "p6", name: "Freeport Unit 7", pin: "5312", rotating: false },
+    { id: "p7", name: "Pasadena Terminal Expansion", pin: "8405", rotating: true },
+    { id: "p8", name: "Galveston Port Warehouse", pin: "1976", rotating: false }
+  ].sort((a, b) => a.name.localeCompare(b.name));
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let current = "p1";
+  const swBtn = document.getElementById("sw-btn");
+  const swMenu = document.getElementById("sw-menu");
+  const swSearch = document.getElementById("sw-search");
+  const swList = document.getElementById("sw-list");
+  const renderSw = () => {
+    const q = swSearch.value.trim().toLowerCase();
+    const list = PROJECTS.filter((p) => p.name.toLowerCase().includes(q));
+    swList.innerHTML = list.length ? list.map((p) => `<li><button type="button" data-id="${p.id}" aria-current="${p.id === current}">${esc(p.name)}${p.id === current ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : ""}</button></li>`).join("") : '<li class="sw-empty">No projects found</li>';
+  };
+  const closeSw = () => { swMenu.hidden = true; swBtn.setAttribute("aria-expanded", "false"); };
+  swBtn.addEventListener("click", () => {
+    const open = swMenu.hidden;
+    swMenu.hidden = !open; swBtn.setAttribute("aria-expanded", String(open));
+    if (open) { swSearch.value = ""; renderSw(); swSearch.focus(); }
+  });
+  swSearch.addEventListener("input", renderSw);
+  swList.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    current = b.dataset.id;
+    document.getElementById("sw-cur").textContent = PROJECTS.find((p) => p.id === current).name;
+    closeSw(); swBtn.focus();
+  });
+  document.addEventListener("click", (e) => { if (!swMenu.hidden && !e.target.closest(".sw-wrap")) closeSw(); });
+  swMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSw(); swBtn.focus(); } });
+
+  const projSearch = document.getElementById("proj-search");
+  const rows = document.getElementById("proj-rows");
+  document.getElementById("proj-count").textContent = PROJECTS.length;
+  const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+  const ROT = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>';
+  const LOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  const renderRows = () => {
+    const q = projSearch.value.trim().toLowerCase();
+    const list = PROJECTS.filter((p) => p.name.toLowerCase().includes(q));
+    rows.innerHTML = list.length ? list.map((p) => `<tr><td><span class="pname">${esc(p.name)}</span><span class="ptype">${p.rotating ? ROT : LOCK}${p.rotating ? "Rotating PIN" : "Permanent PIN"}</span></td><td class="pinc"><button type="button" class="view-pin" data-id="${p.id}" aria-label="View PIN for ${esc(p.name)}">${EYE}<span>View PIN</span></button></td></tr>`).join("") : '<tr><td colspan="2" style="color: var(--muted);">No projects found</td></tr>';
+  };
+  rows.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    const p = PROJECTS.find((x) => x.id === b.dataset.id);
+    openCreds(() => {
+      modal.hidden = false;
+      document.getElementById("cred-pane").hidden = true;
+      document.getElementById("pin-pane").hidden = false;
+      document.getElementById("modal-t").textContent = "Worker Portal PIN";
+      document.getElementById("pin-proj").innerHTML = "Current PIN for <b>" + esc(p.name) + "</b>";
+      document.getElementById("pin-val").textContent = p.pin;
+      document.getElementById("pin-close").focus();
+    }, b);
+  });
+  projSearch.addEventListener("input", renderRows);
+  const toggle = document.getElementById("proj-toggle");
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+    document.getElementById("projs").hidden = !open;
+    if (open) renderRows();
+  });
+
+  const stTabs = [...document.querySelectorAll(".st")];
+  stTabs.forEach((t) => t.addEventListener("click", () => {
+    stTabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+    const name = t.firstChild.textContent.trim();
+    document.getElementById("empty-t").textContent = `No ${name} Workers`;
+    document.getElementById("empty-p").textContent = `You don't have any ${name.toLowerCase()} workers.`;
+  }));
+}
+</script>
+</body>
+</html>
